@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Odd / Even Detector</title>
+<meta name="claude:search" content="An odd or even checker for whole numbers. Type a number to see the result and its last binary bit, with the matching x64 assembly routine shown below.">
+<style>
+:root{color-scheme:light;--bg:#e8eef4;--panel:#fff;--ink:#13233a;--line:#8a9bb0;--accent:#1d5bbf;--on:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1722;--panel:#1a2534;--ink:#e6eef8;--line:#566a85;--accent:#8ab8ff;--on:#0b1420}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1722;--panel:#1a2534;--ink:#e6eef8;--line:#566a85;--accent:#8ab8ff;--on:#0b1420}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:26rem;margin:8vh auto;padding:0 1rem}
+form,details{background:var(--panel);border:1px solid var(--line);padding:1.25rem}
+h1{font-size:1.5rem;text-align:center;margin:0 0 1rem}
+input,button{font:inherit;width:100%;padding:.65rem;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--ink)}
+.row{display:flex;gap:.75rem;margin-top:.9rem}
+button{cursor:pointer}
+button[type=submit]{background:var(--accent);border-color:var(--accent);color:var(--on)}
+output{display:block;text-align:center;font-size:1.3rem;font-weight:700;margin-top:1.1rem}
+#bits{text-align:center;margin:.25rem 0 0;font-family:Consolas,monospace;min-height:1.5em;overflow-wrap:anywhere}
+details{margin-top:1rem}
+pre{overflow-x:auto}
+</style>
+<style>
+:root{--glow:#7c3aed;--hot:#db2777}
+body{min-height:100vh;background:radial-gradient(circle at 15% 10%,color-mix(in srgb,var(--glow) 35%,transparent),transparent 55%),radial-gradient(circle at 90% 85%,color-mix(in srgb,var(--hot) 30%,transparent),transparent 55%),var(--bg)}
+form,details{border-radius:18px;border-color:color-mix(in srgb,var(--glow) 45%,transparent)}
+form{box-shadow:0 18px 50px color-mix(in srgb,var(--glow) 35%,transparent)}
+h1{font-size:1.9rem;background:linear-gradient(90deg,var(--glow),var(--hot));-webkit-background-clip:text;background-clip:text;color:transparent}
+input,button{border-radius:12px}
+input{font-size:1.5rem;text-align:center}
+input:focus-visible,button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+button[type=submit]{background:linear-gradient(90deg,#7c3aed,#db2777);border:0;color:#fff;font-weight:700}
+button:active{transform:scale(.96)}
+output{font-size:1.7rem}
+output.pop{animation:pop .4s ease-out}
+@keyframes pop{from{transform:scale(.6);opacity:0}70%{transform:scale(1.12)}}
+#bits{display:flex;justify-content:center;gap:.35rem;margin-top:.9rem;min-height:2.2rem}
+#bits span{width:1.9rem;line-height:2.2rem;border-radius:8px;border:1px solid var(--line)}
+#bits span.on{background:var(--glow);color:#fff;box-shadow:0 0 12px var(--glow)}
+#bits span:last-child{outline:2px solid var(--hot);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){output.pop{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<form id="f" novalidate>
+<h1>Odd / Even Detector</h1>
+<label for="n">Enter a whole number:</label>
+<input id="n" inputmode="text" autocomplete="off">
+<div class="row"><button type="submit">Check number</button><button type="reset">Clear</button></div>
+<output id="r" for="n">Result will appear here</output>
+<p id="bits"></p>
+</form>
+<details>
+<summary>Assembly routine behind the check</summary>
+<pre>IsOdd PROC
+    test ecx, 1
+    setne al
+    movzx eax, al
+    ret
+IsOdd ENDP</pre>
+<p>This page runs the same last-bit test in JavaScript.</p>
+</details>
+</main>
+<script>
+const f=document.getElementById('f'),n=document.getElementById('n'),r=document.getElementById('r'),bits=document.getElementById('bits');
+f.addEventListener('submit',e=>{
+  e.preventDefault();
+  const s=n.value.trim();
+  bits.textContent='';
+  r.classList.remove('pop');
+  let msg;
+  if(!s) msg='Please enter a number.';
+  else if(!/^[+-]?\d+$/.test(s)) msg='Invalid input. Enter a whole number.';
+  else{
+    const v=Number(s);
+    if(v< -2147483648||v>2147483647) msg='Number is outside the 32-bit integer range.';
+    else{
+      const odd=v&1;
+      msg=odd?'Result: odd':'Result: even';
+      for(const b of (v&255).toString(2).padStart(8,'0')){
+        const lamp=document.createElement('span');
+        lamp.textContent=b;
+        if(b==='1') lamp.className='on';
+        bits.append(lamp);
+      }
+    }
+  }
+  r.textContent=msg;
+  void r.offsetWidth;
+  r.classList.add('pop');
+  n.focus();
+});
+f.addEventListener('reset',()=>{r.textContent='Result will appear here';bits.textContent='';n.focus();});
+</script>
+</body>
+</html>
